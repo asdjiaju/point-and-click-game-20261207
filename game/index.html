@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Keeper's Lamp — a point and click game</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #0d0a14; }
+  body { display: flex; align-items: center; justify-content: center; }
+  /* The stage is a fixed 1280x720 frame, scaled by script to fit any window. */
+  #stage {
+    position: relative; width: 1280px; height: 720px; flex: none;
+    transform-origin: center center; background: #141021;
+    box-shadow: 0 0 90px rgba(0, 0, 0, 0.8); user-select: none;
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+  #scene { display: block; width: 1280px; height: 600px; cursor: default; }
+  #tooltip {
+    position: absolute; display: none; pointer-events: none; z-index: 5;
+    padding: 4px 10px; border-radius: 4px; background: rgba(20, 14, 8, 0.92);
+    border: 1px solid #d9a441; color: #f4e3bb; font-size: 15px; font-style: italic;
+    letter-spacing: 0.04em; white-space: nowrap;
+  }
+  #dialogue {
+    height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 14px;
+    padding: 0 18px; background: linear-gradient(#241a12, #17100b);
+    border-top: 2px solid #6b4a2f; border-bottom: 1px solid #3a2a1a; color: #f4e3bb;
+  }
+  #speaker {
+    flex: none; font-size: 15px; font-weight: bold; letter-spacing: 0.08em;
+    color: #f2c14e; text-transform: uppercase; min-width: 74px; text-align: right;
+  }
+  #line { font-size: 19px; font-style: italic; line-height: 1.25; }
+  #more { flex: none; margin-left: auto; color: #d9a441; font-size: 14px; animation: bob 1.2s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+  #inventory {
+    height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 10px;
+    padding: 0 18px; background: linear-gradient(#1c130c, #120c07); color: #cbb27f;
+  }
+  #inv-label { font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: #a8895a; margin-right: 4px; }
+  .slot {
+    width: 46px; height: 46px; box-sizing: border-box; border-radius: 6px;
+    border: 2px dashed #5d4526; background: rgba(0, 0, 0, 0.35);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .slot.full { border-style: solid; border-color: #d9a441; background: rgba(217, 164, 65, 0.14); }
+  .slot.selected { outline: 2px solid #f2c14e; outline-offset: 2px; background: rgba(242, 193, 78, 0.28); }
+  .slot svg { width: 34px; height: 34px; display: block; }
+  .slot .empty-hint { font-size: 18px; color: #5d4526; }
+  #help { margin-left: auto; font-size: 13px; font-style: italic; color: #8a6f4d; letter-spacing: 0.03em; }
+  #title-card {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; z-index: 8; text-align: center; color: #f4e3bb;
+    background: radial-gradient(ellipse at 50% 42%, rgba(20, 12, 30, 0.18), rgba(10, 6, 18, 0.82));
+    cursor: pointer;
+  }
+  #title-card h1 {
+    margin: 0 0 10px; font-size: 54px; font-weight: normal; letter-spacing: 0.06em;
+    text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), 0 0 34px rgba(242, 193, 78, 0.55);
+  }
+  #title-card p { margin: 4px 0; font-size: 19px; font-style: italic; color: #e6cf9e; }
+  #title-card .begin {
+    margin-top: 26px; padding: 10px 26px; border: 1px solid #d9a441; border-radius: 4px;
+    font-size: 17px; letter-spacing: 0.14em; color: #f2c14e; background: rgba(20, 14, 8, 0.6);
+  }
+  /* Read aloud, never shown: the status line screen readers announce. */
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="scene" width="1280" height="600" aria-label="The Keeper's Lamp: a lighthouse keeper's cottage at dusk. Click the brass key, the desk drawer and the oil lamp to light the lamp."></canvas>
+  <div id="tooltip"></div>
+  <div id="dialogue"><span id="speaker">Mara</span><span id="line"></span><span id="more">▼</span></div>
+  <div id="inventory">
+    <span id="inv-label">Satchel</span>
+    <div class="slot" id="slot-key" title="Brass key"><span class="empty-hint">·</span></div>
+    <div class="slot" id="slot-matches" title="Box of matches"><span class="empty-hint">·</span></div>
+    <span id="help">Click things &middot; Tab to look &middot; 1 / 2 use an item &middot; R restart &middot; M sound</span>
+  </div>
+  <div id="title-card">
+    <h1>The Keeper&rsquo;s Lamp</h1>
+    <p>A point and click game in one room, at dusk.</p>
+    <p>The storm is coming. The lamp must be lit before the ship rounds the point.</p>
+    <div class="begin">Click to begin</div>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
